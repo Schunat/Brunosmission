@@ -1,0 +1,382 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Donation Form</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        :root {
+            --accent: #0a84ff;
+            --text: #1a1a1a;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --bg: #ffffff;
+            --error: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+            background: #f7fafc;
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+        }
+
+        .card {
+            max-width: 720px;
+            margin: 0 auto;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin: 0 0 16px;
+        }
+
+        .section-title {
+            font-weight: 600;
+            margin: 24px 0 8px;
+            font-size: 1rem;
+        }
+
+        .row {
+            display: grid;
+            gap: 12px;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: inline-block;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .required::after {
+            content: " *";
+            color: var(--error);
+        }
+
+        input[type="text"], input[type="email"], input[type="number"], textarea, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #fff;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .amount-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            cursor: pointer;
+            background: #fff;
+            transition: all .15s ease;
+            user-select: none;
+        }
+
+            .chip.active {
+                border-color: var(--accent);
+                color: var(--accent);
+                background: #eef6ff;
+            }
+
+        .inline {
+            display: inline-flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .terms {
+            margin-top: 8px;
+            font-size: .95rem;
+            color: var(--muted);
+        }
+
+            .terms a {
+                color: var(--accent);
+                text-decoration: none;
+            }
+
+        .terms-panel {
+            display: none;
+            margin-top: 8px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fbfbfb;
+            color: #374151;
+        }
+
+        .total {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .total b {
+                font-size: 1.1rem;
+            }
+
+        .actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            appearance: none;
+            border: none;
+            background: var(--accent);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: filter .15s ease;
+        }
+
+            .btn:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+            .btn:hover {
+                filter: brightness(1.05);
+            }
+
+        .help {
+            font-size: .9rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+    <form class="card" id="donationForm" action="/donate" method="post" novalidate>
+        <h1>Make a donation</h1>
+
+        <!-- Donation amount -->
+        <div class="field">
+            <label for="amountInput" class="required">Donation amount (USD)</label>
+            <input id="amountInput"
+                   name="amount"
+                   type="number"
+                   step="0.01"
+                   min="1"
+                   placeholder="100.00"
+                   value="100.00"
+                   required
+                   aria-describedby="amountHelp" />
+            <div id="amountHelp" class="help">Choose a preset or enter any amount.</div>
+
+            <div class="amount-grid" role="group" aria-label="Preset amounts">
+                <button type="button" class="chip" data-amount="10.00">$10.00</button>
+                <button type="button" class="chip" data-amount="25.00">$25.00</button>
+                <button type="button" class="chip" data-amount="50.00">$50.00</button>
+                <button type="button" class="chip active" data-amount="100.00">$100.00</button>
+                <button type="button" class="chip" data-amount="250.00">$250.00</button>
+                <button type="button" class="chip" data-amount="other">Other amount</button>
+            </div>
+        </div>
+
+        <!-- Payment method -->
+        <div class="field">
+            <div class="section-title">Select payment method</div>
+            <div class="row" role="radiogroup" aria-label="Payment method">
+                <label class="chip" style="justify-content:flex-start; gap:8px;">
+                    <input type="radio" name="paymentMethod" value="transfer" />
+                    Transferencia bancaria
+                </label>
+                <label class="chip active" style="justify-content:flex-start; gap:8px;">
+                    <input type="radio" name="paymentMethod" value="paypal" checked />
+                    PayPal
+                </label>
+            </div>
+        </div>
+
+        <!-- Personal info -->
+        <div class="section-title">Personal info</div>
+        <div class="row">
+            <div class="field">
+                <label for="firstName" class="required">First name</label>
+                <input id="firstName" name="firstName" type="text" placeholder="First Name" required />
+            </div>
+            <div class="field">
+                <label for="lastName">Last name</label>
+                <input id="lastName" name="lastName" type="text" placeholder="Last Name" />
+            </div>
+        </div>
+        <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" placeholder="Email Address" />
+        </div>
+
+        <div class="field inline">
+            <label class="inline" for="anonymousDonation">
+                <input id="anonymousDonation" name="anonymousDonation" type="checkbox" />
+                Make this an anonymous donation.
+            </label>
+        </div>
+
+        <div class="field">
+            <label for="comment">Comment</label>
+            <textarea id="comment" name="comment" placeholder="Leave a comment"></textarea>
+        </div>
+
+        <!-- Terms -->
+        <div class="field">
+            <label class="inline" for="agreeTerms">
+                <input id="agreeTerms" name="agreeTerms" type="checkbox" required />
+                ¿Está de acuerdo con los términos?
+            </label>
+            <div class="terms">
+                <a href="#" id="toggleTerms">Show terms</a>
+            </div>
+            <div id="termsPanel" class="terms-panel" aria-live="polite">
+                By donating, you agree that this contribution is voluntary, non-refundable,
+                and may be used to further our mission. Please review our full terms
+                and privacy notice before submitting.
+            </div>
+        </div>
+
+        <!-- Total + Submit -->
+        <div class="total" aria-live="polite">
+            <span>Donation total</span>
+            <b id="donationTotal">$100.00</b>
+        </div>
+
+        <div class="actions">
+            <button class="btn" type="submit" id="submitBtn">Donate now</button>
+        </div>
+
+        <div id="formMsg" class="help" role="status" aria-live="polite" style="margin-top:8px;"></div>
+    </form>
+
+    <script>
+        (function () {
+            const form = document.getElementById('donationForm');
+            const amountInput = document.getElementById('amountInput');
+            const chips = Array.from(document.querySelectorAll('.amount-grid .chip'));
+            const totalEl = document.getElementById('donationTotal');
+            const toggleTerms = document.getElementById('toggleTerms');
+            const termsPanel = document.getElementById('termsPanel');
+            const formMsg = document.getElementById('formMsg');
+
+            // Helpers
+            function formatUSD(value) {
+                const num = Number(value || 0);
+                return num.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+            }
+            function setActiveChip(value) {
+                chips.forEach(chip => {
+                    const isActive = chip.dataset.amount === value ||
+                        (value === 'other' && chip.dataset.amount === 'other');
+                    chip.classList.toggle('active', isActive);
+                });
+            }
+            function syncTotal() {
+                totalEl.textContent = formatUSD(amountInput.value);
+            }
+
+            // Initialize total
+            syncTotal();
+
+            // Preset chip clicks
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const val = chip.dataset.amount;
+                    if (val === 'other') {
+                        amountInput.focus();
+                        setActiveChip('other');
+                        return;
+                    }
+                    amountInput.value = val;
+                    setActiveChip(val);
+                    syncTotal();
+                });
+            });
+
+            // Amount manual edits
+            amountInput.addEventListener('input', () => {
+                setActiveChip('other'); // assume custom if typing
+                syncTotal();
+            });
+
+            // Terms toggle
+            toggleTerms.addEventListener('click', (e) => {
+                e.preventDefault();
+                const visible = termsPanel.style.display === 'block';
+                termsPanel.style.display = visible ? 'none' : 'block';
+                toggleTerms.textContent = visible ? 'Show terms' : 'Hide terms';
+            });
+
+            // Basic client validation and demo submit
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                // Basic checks
+                const amount = Number(amountInput.value);
+                const agreed = document.getElementById('agreeTerms').checked;
+                const firstName = document.getElementById('firstName').value.trim();
+
+                if (!firstName) {
+                    formMsg.textContent = 'Please enter your first name.';
+                    return;
+                }
+                if (!amount || amount < 1) {
+                    formMsg.textContent = 'Please enter a valid amount (minimum $1).';
+                    return;
+                }
+                if (!agreed) {
+                    formMsg.textContent = 'Please agree to the terms to continue.';
+                    return;
+                }
+
+                // Collect data (replace with your backend call)
+                const data = Object.fromEntries(new FormData(form));
+
+                // Demo: show confirmation
+                formMsg.textContent = `Thank you! Preparing ${formatUSD(data.amount)} via ${data.paymentMethod}.`;
+
+                // TODO: send `data` to your server or payment gateway.
+                // fetch('/donate', { method: 'POST', body: new FormData(form) })
+                //   .then(res => res.json())
+                //   .then(() => { /* handle success */ })
+                //   .catch(() => { /* handle error */ });
+            });
+        })();
+    </script>
+</body>
+</html>
+
